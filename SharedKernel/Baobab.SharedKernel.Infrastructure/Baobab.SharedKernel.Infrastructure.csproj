@@ -2,7 +2,6 @@
 
   <PropertyGroup>
     <Title>Baobab SharedKernel Infrastructure</Title>
-    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

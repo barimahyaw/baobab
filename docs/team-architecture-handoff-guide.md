@@ -3,7 +3,7 @@
 > **Purpose:** This document provides a complete technical reference for teams implementing .NET services — microservices, modular monoliths, or a single service — using the Baobab SharedKernel foundation. It covers every architectural pattern, code standard, configuration requirement, and implementation workflow needed to build production-grade services.
 
 > **Target Framework:** .NET 10.0 | **Architecture:** Clean Architecture + DDD + CQRS
-> **SharedKernel Version:** 1.0.0 (all five projects versioned together)
+> **SharedKernel Version:** 2.0.0 (all five projects versioned together)
 
 ---
 

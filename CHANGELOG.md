@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-10-04
+
+### Fixed
+- **Breaking** — `Entity` equality no longer overflows the stack. `Entity` now
+  owns a `Guid Id` (`protected init`, set via the new `Entity(Guid id)`
+  constructor), and two entities are equal when they share a type and a
+  non-empty `Id`; transient entities (`Guid.Empty`) are only equal to
+  themselves. Remove any `Id` property your entities declare themselves.
+- **Breaking** — `EntityExtra` audit fields (`CreatedUserId`, `CreatedAtUtc`,
+  `LastModifiedUserId`, `LastModifiedAtUtc`, `IsActive`) now have private
+  setters, so callers can no longer overwrite the audit trail. `AuditableContext`
+  writes them through EF Core; use the new `Activate()`/`Deactivate()` methods
+  to toggle `IsActive`. `EntityExtra` and `AggregateRoot` gained `(Guid id)`
+  constructors.
+- `PhoneNumber` accepts any 1-3 digit E.164 country calling code, with or
+  without a leading `+` (previously only the exact 4-character string `+233`).
+  `Create` normalises the code to `+<digits>`, and `CountryCode` now takes part
+  in equality. Removed a no-op leading-digit check and fixed the "too short or
+  too long" error message, which printed the minimum length twice.
+- `ValidationPipelineBehavior` runs validators with `ValidateAsync` and the
+  request's `CancellationToken`, so validators with async rules (`MustAsync`,
+  `CustomAsync`, ...) no longer throw `AsyncValidatorInvokedSynchronouslyException`.
+- `ValidationPipelineBehavior` no longer throws `InvalidCastException` when
+  validation fails on a request returning `ResultT<T>` or `PaginatedResult<T>`;
+  it returns a `ValidationResultT<T>` or a failed `PaginatedResult<T>` with the
+  validation errors. Unsupported response types now get an
+  `InvalidOperationException` that names the type.
+
+## [1.0.0] - 2026-09-03
+
+First release of the `Baobab.SharedKernel.*` packages on NuGet.
+
 ### Changed
 - **Rebrand**: renamed the project's namespaces from an earlier, inconsistent
   naming scheme to a single `Baobab.SharedKernel.*` identity across every
@@ -39,32 +71,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ICurrentUserService` gained `TraceIdentifier`, `Channel`, `DeviceId`,
   `AppVersion`, `DeviceVersion`, and `BearerToken`, alongside the existing
   `IpAddress`/`UserAgent` (now properties rather than methods).
-
-### Fixed
-- **Breaking** — `Entity` equality no longer overflows the stack. `Entity` now
-  owns a `Guid Id` (`protected init`, set via the new `Entity(Guid id)`
-  constructor), and two entities are equal when they share a type and a
-  non-empty `Id`; transient entities (`Guid.Empty`) are only equal to
-  themselves. Remove any `Id` property your entities declare themselves.
-- **Breaking** — `EntityExtra` audit fields (`CreatedUserId`, `CreatedAtUtc`,
-  `LastModifiedUserId`, `LastModifiedAtUtc`, `IsActive`) now have private
-  setters, so callers can no longer overwrite the audit trail. `AuditableContext`
-  writes them through EF Core; use the new `Activate()`/`Deactivate()` methods
-  to toggle `IsActive`. `EntityExtra` and `AggregateRoot` gained `(Guid id)`
-  constructors.
-- `PhoneNumber` accepts any 1-3 digit E.164 country calling code, with or
-  without a leading `+` (previously only the exact 4-character string `+233`).
-  `Create` normalises the code to `+<digits>`, and `CountryCode` now takes part
-  in equality. Removed a no-op leading-digit check and fixed the "too short or
-  too long" error message, which printed the minimum length twice.
-- `ValidationPipelineBehavior` runs validators with `ValidateAsync` and the
-  request's `CancellationToken`, so validators with async rules (`MustAsync`,
-  `CustomAsync`, ...) no longer throw `AsyncValidatorInvokedSynchronouslyException`.
-- `ValidationPipelineBehavior` no longer throws `InvalidCastException` when
-  validation fails on a request returning `ResultT<T>` or `PaginatedResult<T>`;
-  it returns a `ValidationResultT<T>` or a failed `PaginatedResult<T>` with the
-  validation errors. Unsupported response types now get an
-  `InvalidOperationException` that names the type.
 
 ## [1.0.5] - 2024-01-15
 
