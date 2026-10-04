@@ -48,7 +48,7 @@ internal sealed record Errors
         internal static Error PhoneNumberInvalidCountryCode => new("phone_number_invalid_country_code", "Phone number is invalid country code");
         internal static Error PhoneNumberInvalidNumber => new("phone_number_invalid_number", "Phone number is invalid number");
         internal static Error PhoneNumberTooShortOrTooLong => new("phone_number_too_short_or_too_long",
-                       $"Phone number is too short or too long. Must be between {PhoneNumber.MinLength} and {PhoneNumber.MinLength}");
+                       $"Phone number is too short or too long. Must be between {PhoneNumber.MinLength} and {PhoneNumber.MaxLength}");
         internal static Error PhoneNumberCountryCodeNullOrEmpty => new("phone_number_country_code_null_or_empty", "Phone number country code cannot be null or empty");
     }
 

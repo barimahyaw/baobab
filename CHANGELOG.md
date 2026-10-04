@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writes them through EF Core; use the new `Activate()`/`Deactivate()` methods
   to toggle `IsActive`. `EntityExtra` and `AggregateRoot` gained `(Guid id)`
   constructors.
+- `PhoneNumber` accepts any 1-3 digit E.164 country calling code, with or
+  without a leading `+` (previously only the exact 4-character string `+233`).
+  `Create` normalises the code to `+<digits>`, and `CountryCode` now takes part
+  in equality. Removed a no-op leading-digit check and fixed the "too short or
+  too long" error message, which printed the minimum length twice.
 
 ## [1.0.5] - 2024-01-15
 

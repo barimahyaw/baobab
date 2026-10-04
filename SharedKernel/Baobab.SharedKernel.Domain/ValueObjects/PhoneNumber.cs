@@ -10,7 +10,7 @@ public sealed class PhoneNumber(string code, string value) : ValueObject
 
     internal const int MaxLength = 50;
     internal const int MinLength = 6;
-    internal const int CountryCodeLength = 4;
+    internal const int CountryCodeMaxDigits = 3;
 
     public static Result Validate(string code, string value)
     {
@@ -23,20 +23,14 @@ public sealed class PhoneNumber(string code, string value) : ValueObject
         if (value.Length < MinLength || value.Length > MaxLength)
             return Result.Fail(Errors.PhoneNumberErrors.PhoneNumberTooShortOrTooLong);
 
-        if (value.Any(c => !char.IsDigit(c)) &&
-            (value[0] is not '2' || value[0] is not '5'))
-        {
+        if (value.Any(c => !char.IsAsciiDigit(c)))
             return Result.Fail(Errors.PhoneNumberErrors.PhoneNumberInvalid);
-        }
 
-        // validate country code (Ghana Only). Note: the first character can be a '+' sign
-        // TODO: add more countries
-        if (code.Length != CountryCodeLength ||
-            code.Any(c => !char.IsDigit(c) && c != '+') ||
-            code[0] != '+' ||
-            code[1] != '2' ||
-            code[2] != '3' ||
-            code[3] != '3')
+        // E.164 country calling code: 1-3 digits, not starting with 0, optionally prefixed with '+'
+        var digits = StripPlus(code);
+        if (digits.Length is 0 or > CountryCodeMaxDigits ||
+            digits[0] == '0' ||
+            digits.Any(c => !char.IsAsciiDigit(c)))
         {
             return Result.Fail(Errors.PhoneNumberErrors.PhoneNumberInvalidCountryCode);
         }
@@ -44,11 +38,25 @@ public sealed class PhoneNumber(string code, string value) : ValueObject
         return Result.Success();
     }
 
+    /// <summary>
+    /// Creates a phone number. The country code is normalised to the "+&lt;digits&gt;"
+    /// form, so "233" and "+233" produce equal phone numbers.
+    /// </summary>
     public static PhoneNumber Create(string code, string value)
-        => new(code, value);
+        => new(NormalizeCountryCode(code), value);
+
+    private static string NormalizeCountryCode(string code)
+        => string.IsNullOrWhiteSpace(code) ? code : "+" + StripPlus(code);
+
+    private static string StripPlus(string code)
+    {
+        var trimmed = code.Trim();
+        return trimmed.StartsWith('+') ? trimmed[1..] : trimmed;
+    }
 
     public override IEnumerable<object> GetAtomicValues()
     {
+        yield return CountryCode;
         yield return Value;
     }
 }
