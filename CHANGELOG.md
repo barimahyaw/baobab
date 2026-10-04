@@ -46,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   constructor), and two entities are equal when they share a type and a
   non-empty `Id`; transient entities (`Guid.Empty`) are only equal to
   themselves. Remove any `Id` property your entities declare themselves.
+- **Breaking** — `EntityExtra` audit fields (`CreatedUserId`, `CreatedAtUtc`,
+  `LastModifiedUserId`, `LastModifiedAtUtc`, `IsActive`) now have private
+  setters, so callers can no longer overwrite the audit trail. `AuditableContext`
+  writes them through EF Core; use the new `Activate()`/`Deactivate()` methods
+  to toggle `IsActive`. `EntityExtra` and `AggregateRoot` gained `(Guid id)`
+  constructors.
 
 ## [1.0.5] - 2024-01-15
 

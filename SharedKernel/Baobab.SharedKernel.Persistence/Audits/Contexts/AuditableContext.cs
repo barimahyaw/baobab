@@ -148,19 +148,19 @@ public class AuditableContext<T>(DbContextOptions options, ICurrentUserService c
             switch (entry.State)
             {
                 case EntityState.Added:
-                    entry.Entity.CreatedAtUtc = entry.Entity.CreatedAtUtc != DateTime.MinValue
-                        ? entry.Entity.CreatedAtUtc
-                        : DateTime.UtcNow;
-                    entry.Entity.CreatedUserId = userIdResult;
-                    entry.Entity.IsActive = true;
+                    // Audit fields have private setters, so they are written through EF Core.
+                    if (entry.Entity.CreatedAtUtc == DateTime.MinValue)
+                        entry.Property(e => e.CreatedAtUtc).CurrentValue = DateTime.UtcNow;
+                    entry.Property(e => e.CreatedUserId).CurrentValue = userIdResult;
+                    entry.Property(e => e.IsActive).CurrentValue = true;
 
                     _logger.LogInformation("Setting audit fields for new {EntityType}: CreatedUserId={UserId}, CreatedAtUtc={CreatedAt}",
                         entry.Entity.GetType().Name, userIdResult, entry.Entity.CreatedAtUtc);
                     break;
 
                 case EntityState.Modified:
-                    entry.Entity.LastModifiedAtUtc = DateTime.UtcNow;
-                    entry.Entity.LastModifiedUserId = userIdResult;
+                    entry.Property(e => e.LastModifiedAtUtc).CurrentValue = DateTime.UtcNow;
+                    entry.Property(e => e.LastModifiedUserId).CurrentValue = userIdResult;
 
                     _logger.LogInformation("Setting audit fields for modified {EntityType}: LastModifiedUserId={UserId}, LastModifiedAtUtc={ModifiedAt}",
                         entry.Entity.GetType().Name, userIdResult, entry.Entity.LastModifiedAtUtc);
