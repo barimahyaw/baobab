@@ -4,7 +4,10 @@ namespace Baobab.SharedKernel.Persistence.OutBox;
 
 public class OutboxMessage : Entity
 {
-    public Guid Id { get; set; }
+    public OutboxMessage() { }
+
+    public OutboxMessage(Guid id) : base(id) { }
+
     public string Type { get; set; } = default!;
     public string Assembly { get; set; } = default!;
     public string ExecutingAssembly { get; set; } = default!;

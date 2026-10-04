@@ -30,9 +30,8 @@ public sealed class ConvertDomainEventsToOutboxMessagesInterceptor : SaveChanges
                 return domainEvents;
 
             })
-            .Select(domainEvent => new OutboxMessage
+            .Select(domainEvent => new OutboxMessage(Guid.CreateVersion7())
             {
-                Id = Guid.CreateVersion7(),
                 OccurredOnUtc = DateTime.UtcNow,
                 Type = domainEvent.GetType().FullName!,
                 Assembly = domainEvent.GetType().Assembly.FullName!,

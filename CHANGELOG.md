@@ -40,6 +40,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `AppVersion`, `DeviceVersion`, and `BearerToken`, alongside the existing
   `IpAddress`/`UserAgent` (now properties rather than methods).
 
+### Fixed
+- **Breaking** — `Entity` equality no longer overflows the stack. `Entity` now
+  owns a `Guid Id` (`protected init`, set via the new `Entity(Guid id)`
+  constructor), and two entities are equal when they share a type and a
+  non-empty `Id`; transient entities (`Guid.Empty`) are only equal to
+  themselves. Remove any `Id` property your entities declare themselves.
+
 ## [1.0.5] - 2024-01-15
 
 ### Added

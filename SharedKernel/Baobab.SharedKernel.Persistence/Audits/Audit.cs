@@ -4,7 +4,6 @@ namespace Baobab.SharedKernel.Persistence.Audits;
 
 public sealed class Audit : Entity
 {
-    public Guid Id { get; private set; }
     public Guid UserId { get; private set; }
     public string? Type { get; private set; }
     public string? TableName { get; private set; }
