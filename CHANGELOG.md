@@ -60,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ValidationPipelineBehavior` runs validators with `ValidateAsync` and the
   request's `CancellationToken`, so validators with async rules (`MustAsync`,
   `CustomAsync`, ...) no longer throw `AsyncValidatorInvokedSynchronouslyException`.
+- `ValidationPipelineBehavior` no longer throws `InvalidCastException` when
+  validation fails on a request returning `ResultT<T>` or `PaginatedResult<T>`;
+  it returns a `ValidationResultT<T>` or a failed `PaginatedResult<T>` with the
+  validation errors. Unsupported response types now get an
+  `InvalidOperationException` that names the type.
 
 ## [1.0.5] - 2024-01-15
 

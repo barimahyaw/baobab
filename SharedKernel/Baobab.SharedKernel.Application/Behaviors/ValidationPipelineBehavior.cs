@@ -35,27 +35,47 @@ public sealed class ValidationPipelineBehavior<TRequest, TResponse>(IEnumerable<
 
             if (errors.Length != 0)
             {
-                return CreateValidationResult<TResponse>(errors);
+                return CreateValidationResult(errors);
             }
-            ;
         }
 
         return await next(cancellationToken);
     }
 
-    private static TResult CreateValidationResult<TResult>(Error[] errors)
-        where TResult : IResult
+    private static readonly Func<Error[], TResponse> CreateValidationResult = BuildValidationResultFactory();
+
+    private static Func<Error[], TResponse> BuildValidationResultFactory()
     {
-        if (typeof(TResult) == typeof(Result))
-            return (TResult)(object)ValidationResult.WithErrors(errors);
+        var responseType = typeof(TResponse);
 
-        if (typeof(TResult) == typeof(ResultT<>))
+        if (responseType == typeof(Result))
+            return errors => (TResponse)(object)ValidationResult.WithErrors(errors);
+
+        if (responseType.IsGenericType)
         {
-            return (TResult)(object)ResultT<TResult>.Fail(errors);
+            var definition = responseType.GetGenericTypeDefinition();
+            var dataType = responseType.GetGenericArguments()[0];
 
+            if (definition == typeof(ResultT<>))
+            {
+                var withErrors = typeof(ValidationResultT<>)
+                    .MakeGenericType(dataType)
+                    .GetMethod(nameof(ValidationResultT<object>.WithErrors))!;
+
+                return errors => (TResponse)withErrors.Invoke(null, [errors])!;
+            }
+
+            if (definition == typeof(PaginatedResult<>))
+            {
+                var failure = responseType.GetMethod(nameof(PaginatedResult<object>.Failure))!;
+
+                return errors => (TResponse)failure.Invoke(null, [errors])!;
+            }
         }
-        return Equals(typeof(TResult), typeof(Result))
-            ? (TResult)(object)ValidationResult.WithErrors(errors)
-            : (TResult)(object)ResultT<TResult>.Fail(errors);
+
+        return _ => throw new InvalidOperationException(
+            $"Validation failed, but {nameof(ValidationPipelineBehavior<TRequest, TResponse>)} cannot create a failure " +
+            $"result of type {responseType}. Return {nameof(Result)}, {nameof(ResultT<object>)}<T> or " +
+            $"{nameof(PaginatedResult<object>)}<T> from requests that have validators.");
     }
 }
