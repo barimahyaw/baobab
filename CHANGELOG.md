@@ -57,6 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Create` normalises the code to `+<digits>`, and `CountryCode` now takes part
   in equality. Removed a no-op leading-digit check and fixed the "too short or
   too long" error message, which printed the minimum length twice.
+- `ValidationPipelineBehavior` runs validators with `ValidateAsync` and the
+  request's `CancellationToken`, so validators with async rules (`MustAsync`,
+  `CustomAsync`, ...) no longer throw `AsyncValidatorInvokedSynchronouslyException`.
 
 ## [1.0.5] - 2024-01-15
 

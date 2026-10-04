@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\SharedKernel\Baobab.SharedKernel.Application\Baobab.SharedKernel.Application.csproj" />
     <ProjectReference Include="..\..\SharedKernel\Baobab.SharedKernel.Domain\Baobab.SharedKernel.Domain.csproj" />
     <ProjectReference Include="..\..\SharedKernel\Baobab.SharedKernel.Persistence\Baobab.SharedKernel.Persistence.csproj" />
   </ItemGroup>

@@ -20,8 +20,10 @@ public sealed class ValidationPipelineBehavior<TRequest, TResponse>(IEnumerable<
         {
             var context = new ValidationContext<TRequest>(request);
 
-            Error[] errors = _validators
-                .Select(validator => validator.Validate(context))
+            var results = await Task.WhenAll(
+                _validators.Select(validator => validator.ValidateAsync(context, cancellationToken)));
+
+            Error[] errors = [.. results
                 .SelectMany(result => result.Errors)
                 .Where(failure => failure != null)
                 .Select(failure => new Error(
@@ -29,8 +31,7 @@ public sealed class ValidationPipelineBehavior<TRequest, TResponse>(IEnumerable<
                         ? "validation_error"
                         : failure.PropertyName,
                     failure.ErrorMessage))
-                .Distinct()
-                .ToArray();
+                .Distinct()];
 
             if (errors.Length != 0)
             {
@@ -39,7 +40,7 @@ public sealed class ValidationPipelineBehavior<TRequest, TResponse>(IEnumerable<
             ;
         }
 
-        return await next();
+        return await next(cancellationToken);
     }
 
     private static TResult CreateValidationResult<TResult>(Error[] errors)
