@@ -68,7 +68,11 @@ jobs:
 
     - name: 📋 Generate Release Notes
       id: release_notes
+      env:
+        TAG_NAME: ${{ github.event.release.tag_name }}
       run: |
+        # NuGet versions have no "v" prefix, so v2.0.0 -> 2.0.0
+        VERSION="${TAG_NAME#v}"
         echo "## 🎉 What's New" > release_notes.md
         echo "" >> release_notes.md
         echo "This release includes the following NuGet packages:" >> release_notes.md
@@ -82,11 +86,11 @@ jobs:
         echo "## 📦 Installation" >> release_notes.md
         echo "" >> release_notes.md
         echo "\`\`\`bash" >> release_notes.md
-        echo "dotnet add package Baobab.SharedKernel.Domain --version ${{ github.event.release.tag_name }}" >> release_notes.md
-        echo "dotnet add package Baobab.SharedKernel.Application --version ${{ github.event.release.tag_name }}" >> release_notes.md
-        echo "dotnet add package Baobab.SharedKernel.Infrastructure --version ${{ github.event.release.tag_name }}" >> release_notes.md
-        echo "dotnet add package Baobab.SharedKernel.Persistence --version ${{ github.event.release.tag_name }}" >> release_notes.md
-        echo "dotnet add package Baobab.SharedKernel.Presentation --version ${{ github.event.release.tag_name }}" >> release_notes.md
+        echo "dotnet add package Baobab.SharedKernel.Domain --version ${VERSION}" >> release_notes.md
+        echo "dotnet add package Baobab.SharedKernel.Application --version ${VERSION}" >> release_notes.md
+        echo "dotnet add package Baobab.SharedKernel.Infrastructure --version ${VERSION}" >> release_notes.md
+        echo "dotnet add package Baobab.SharedKernel.Persistence --version ${VERSION}" >> release_notes.md
+        echo "dotnet add package Baobab.SharedKernel.Presentation --version ${VERSION}" >> release_notes.md
         echo "\`\`\`" >> release_notes.md
         echo "" >> release_notes.md
         echo "See [CHANGELOG.md](./CHANGELOG.md) for detailed changes." >> release_notes.md
