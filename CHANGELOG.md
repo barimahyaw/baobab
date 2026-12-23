@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-23
+
+### Security
+- Updated dependencies with published advisories, all denial of service:
+  `Microsoft.AspNetCore.Identity.EntityFrameworkCore` and the other
+  `Microsoft.*` 10.0 packages to 10.0.16 (GHSA-47j5-f64q-w7xc),
+  `Microsoft.AspNetCore.Mvc.Core`, `Http` and `Http.Abstractions` to 2.3.15
+  (GHSA-c35g-x539-955v; brings `WebUtilities` past GHSA-6527-9fp8-r4x6), and
+  `Microsoft.Bcl.Cryptography` to 10.0.16 (GHSA-jhxf-6qff-p2jg), which
+  Infrastructure now references directly because `Microsoft.IdentityModel.Tokens`
+  still asks for 10.0.2.
+
 ## [2.0.0] - 2026-10-04
 
 ### Fixed
