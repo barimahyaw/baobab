@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-23
+
+### Security
+- Updated dependencies with published advisories, all denial of service:
+  `Microsoft.AspNetCore.Identity.EntityFrameworkCore` and the other
+  `Microsoft.*` 10.0 packages to 10.0.16 (GHSA-47j5-f64q-w7xc),
+  `Microsoft.AspNetCore.Mvc.Core`, `Http` and `Http.Abstractions` to 2.3.15
+  (GHSA-c35g-x539-955v; brings `WebUtilities` past GHSA-6527-9fp8-r4x6), and
+  `Microsoft.Bcl.Cryptography` to 10.0.16 (GHSA-jhxf-6qff-p2jg), which
+  Infrastructure now references directly because `Microsoft.IdentityModel.Tokens`
+  still asks for 10.0.2. For 1.x users not yet ready for 2.0's breaking changes.
+
+## [1.0.0] - 2026-09-03 (what was released; the notes below were written before the release)
+
 ### Changed
 - **Rebrand**: renamed the project from a mix of `DDD_Event_Driven_Clean_Architecture`
   and `Keed_Pay`/`Keed_Digital` namespaces to a single `Baobab.SharedKernel.*`
