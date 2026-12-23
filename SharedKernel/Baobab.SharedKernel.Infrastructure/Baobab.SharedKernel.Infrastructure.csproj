@@ -16,6 +16,8 @@
     <PackageReference Include="HangFire.Redis" />
     <PackageReference Include="Hangfire.Redis.StackExchange" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- JwtBearer's Microsoft.IdentityModel.Tokens asks for 10.0.2, which has GHSA-jhxf-6qff-p2jg; drop once it asks for a patched one. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.AspNetCore.Http" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" />
